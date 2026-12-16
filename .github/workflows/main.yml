@@ -17,8 +17,8 @@ jobs:
         run: pip install -U platformio
       - name: Build firmware
         run: |
-          PIO_FILE=$(find . -maxdepth 3 -name "platformio.ini" | head -n 1)
-          test -n "$PIO_FILE" || (echo "platformio.ini not found in repo" && ls -la && exit 1)
+          PIO_FILE=$(find . -maxdepth 4 -name "platformio.ini" -not -path "*/native/*" | head -n 1)
+          test -n "$PIO_FILE" || (echo "Main platformio.ini not found" && exit 1)
           PROJ_DIR=$(dirname "$PIO_FILE")
           echo "Building in $PROJ_DIR"
           pio run -d "$PROJ_DIR" -e m5stack-cardputer
