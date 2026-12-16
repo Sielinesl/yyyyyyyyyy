@@ -16,9 +16,14 @@ jobs:
       - name: Install PlatformIO
         run: pip install -U platformio
       - name: Build firmware
-        run: pio run -e m5stack-cardputer
+        run: |
+          PIO_FILE=$(find . -maxdepth 3 -name "platformio.ini" | head -n 1)
+          test -n "$PIO_FILE" || (echo "platformio.ini not found in repo" && ls -la && exit 1)
+          PROJ_DIR=$(dirname "$PIO_FILE")
+          echo "Building in $PROJ_DIR"
+          pio run -d "$PROJ_DIR" -e m5stack-cardputer
       - name: Upload firmware
         uses: actions/upload-artifact@v4
         with:
           name: cardputer-launcher-bin
-          path: .pio/build/m5stack-cardputer/*.bin
+          path: "**/m5stack-cardputer/*.bin"
